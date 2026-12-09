@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CHC, SAS e Ambiente Digital · Matriz 2027</title>
+
+<link href="assets/vendor/inter.css" rel="stylesheet">
+<script src="assets/vendor/d3.v7.min.js"></script>
+<style>
+/* @MIRA:THEME:START */
+:root {
+    --mira-primary: #FF904D;
+    --mira-crop: #35D07F;
+    --mira-alert: #FF6464;
+    --mira-bg: #000000;
+    --mira-text: #ffffff;
+    --mira-text-soft: rgba(255, 255, 255, 0.72);
+    --mira-text-softer: rgba(255, 255, 255, 0.48);
+    --mira-card-bg: rgba(255, 255, 255, 0.05);
+    --mira-card-border: rgba(255, 255, 255, 0.12);
+    --mira-glow-soft: rgba(255, 144, 77, 0.16);
+    --mira-glow-strong: rgba(255, 144, 77, 0.30);
+    --mira-icon-bg: rgba(255, 144, 77, 0.15);
+    --mira-icon-border: rgba(255, 144, 77, 0.30);
+    --mira-pill-bg: rgba(255, 255, 255, 0.04);
+    --mira-pill-border: rgba(255, 255, 255, 0.08);
+    --mira-stage-glow: rgba(255, 144, 77, 0.06);
+    --mira-accent-2: #FFC766;
+}
+/* @MIRA:THEME:END */
+
+:root {
+    --accent: var(--mira-primary);
+    --bg: var(--mira-bg);
+    --ink: var(--mira-text);
+    --muted: var(--mira-text-soft);
+    --line: var(--mira-card-border);
+    --fmt-w: min(100vw, calc(100dvh * 16 / 9));
+    --fmt-h: calc(var(--fmt-w) * 9 / 16);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { background: var(--bg); scroll-behavior: smooth; scroll-snap-type: y proximity; scrollbar-width: none; overflow-x: hidden; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+body > section {
+    position: relative;
+    width: var(--fmt-w);
+    height: var(--fmt-h);
+    min-height: var(--fmt-h);
+    margin: max(0px, calc((100dvh - var(--fmt-h)) / 2)) 0;
+    scroll-margin-top: max(0px, calc((100dvh - var(--fmt-h)) / 2));
+    overflow: hidden;
+    background: var(--bg);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+}
+
+body > section:first-of-type h1,
+body > section:first-of-type h2 { text-wrap: balance; }
+
+h1 { font-size: clamp(28px, 5.2vmin, 66px); line-height: 1.08; letter-spacing: -.02em; font-weight: 800; }
+h2 { font-size: clamp(20px, 3.6vmin, 40px); line-height: 1.15; letter-spacing: -.01em; font-weight: 800; text-wrap: balance; }
+p  { font-size: clamp(13px, 1.9vmin, 20px); line-height: 1.5; color: var(--muted); max-width: 820px; }
+.accent { color: var(--accent); }
+.accent-2 { color: var(--mira-accent-2); }
+
+.slide-centro {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2vmin, 18px);
+    padding: clamp(18px, 4vmin, 48px) clamp(16px, 4vw, 50px) clamp(32px, 5vmin, 52px);
+    text-align: center;
+    position: relative;
+    z-index: 10;
+}
+.slide-centro .marca {
+    font-size: clamp(10px, 1.3vmin, 12px);
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--mira-text-softer);
+}
+.capa-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+.capa-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--mira-card-bg);
+    border: 1px solid var(--mira-card-border);
+    font-size: clamp(11px, 1.35vmin, 13px);
+    color: var(--mira-text-soft);
+    font-weight: 600;
+}
+.capa-pill strong { color: var(--mira-primary); }
+
+.slide-main {
+    width: 100%;
+    height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(16px, 3vmin, 34px) clamp(14px, 3.5vw, 44px) clamp(28px, 4vmin, 36px);
+}
+.slide-main h2 {
+    flex: 0 0 auto;
+    margin-bottom: clamp(4px, 1vmin, 10px);
+    text-align: center;
+    position: relative;
+    z-index: 10;
+}
+.slide-main .anim-stage {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    z-index: 1;
+}
+section > .anim-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.anim-stage svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.fechamento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.8vmin, 18px);
+    text-align: left;
+    width: 100%;
+}
+.fechamento-card {
+    background: rgba(18, 18, 24, 0.92);
+    border: 1px solid var(--mira-card-border);
+    border-radius: 14px;
+    padding: clamp(12px, 2.2vmin, 22px) clamp(12px, 1.8vmin, 18px);
+    display: flex;
+    flex-direction: column;
+}
+.fechamento-card.destaque {
+    background: rgba(255, 144, 77, 0.08);
+    border: 1.5px solid var(--mira-primary);
+    box-shadow: 0 0 24px rgba(255, 144, 77, 0.16);
+}
+.fechamento-tag {
+    font-size: clamp(9px, 1.1vmin, 10.5px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mira-primary);
+    margin-bottom: 6px;
+}
+.fechamento-tag.alt { color: var(--mira-accent-2); }
+.fechamento-tag.ok  { color: var(--mira-crop); }
+.fechamento-card h3 {
+    font-size: clamp(13px, 1.8vmin, 16px);
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: clamp(6px, 1vmin, 10px);
+    line-height: 1.25;
+}
+.fechamento-card p {
+    font-size: clamp(11px, 1.45vmin, 12.5px);
+    line-height: 1.52;
+    color: rgba(255, 255, 255, 0.86);
+    margin: 0;
+}
+
+@media (max-aspect-ratio: 4/3), (max-width: 860px) {
+    body > section { width: 100vw; height: 100dvh; min-height: 100dvh; margin: 0; scroll-margin-top: 0; }
+    .slide-main { padding: 18px 14px 32px; }
+    .slide-centro { padding: 20px 16px 36px; overflow-y: auto; }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .fechamento-grid { grid-template-columns: 1fr; gap: 10px; }
+    .fechamento-card { padding: 12px 14px; }
+    h1 { font-size: clamp(24px, 6.5vw, 38px); }
+    h2 { font-size: clamp(18px, 4.8vw, 28px); }
+    p  { font-size: clamp(13px, 3.4vw, 16px); }
+}
+
+/* Controles de navegação ultra-finos */
+#mira-nav {
+    position: fixed;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 10px;
+    height: 22px;
+    background: rgba(10, 10, 14, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 9999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.50);
+    user-select: none;
+}
+.nav-arrow {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 144, 77, 0.40);
+    background: rgba(255, 144, 77, 0.12);
+    color: var(--mira-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    outline: none;
+    padding: 0;
+}
+.nav-arrow svg { width: 10px; height: 10px; }
+.nav-arrow:hover { background: var(--mira-primary); color: #000000; transform: scale(1.18); box-shadow: 0 0 8px var(--mira-glow-strong); }
+.nav-arrow.disabled { opacity: 0.15; cursor: default; pointer-events: none; }
+.nav-msg { font-size: 10px; font-weight: 500; color: var(--mira-text-soft); letter-spacing: 0.02em; white-space: nowrap; opacity: 0.88; }
+.nav-counter { font-size: 10px; font-weight: 700; color: var(--mira-primary); min-width: 28px; text-align: center; }
+.nav-msg-desktop { display: inline; }
+.nav-msg-mobile { display: none; }
+@media (max-width: 640px), (pointer: coarse) {
+    .nav-msg-desktop { display: none; }
+    .nav-msg-mobile { display: inline; }
+}
+</style>
+</head>
+<body>
+
+<!-- === SLIDE 1 · CAPA === -->
+<section>
+    <div class="slide-centro">
+        <span class="marca">Planejamento Curricular 2027 · Coordenação Pedagógica</span>
+        <h1>CHC, SAS e <span class="accent">Ambiente Digital</span></h1>
+        <p>Articulação da Rede Conceitual de Computação, Humanidades e Criatividade com a Coleção Asas 2027, o ecossistema digital SAS e a BNCC Computação validada (6º ao 8º ano).</p>
+        <div class="capa-pills">
+            <span class="capa-pill"><strong>100%</strong> BNCC Computação Auditada</span>
+            <span class="capa-pill"><strong>5</strong> Ferramentas do Portal SAS</span>
+            <span class="capa-pill"><strong>3</strong> Anos em Progressão Espiral</span>
+        </div>
+    </div>
+</section>
+
+<!-- === SLIDE 2 · TRÊS CAMADAS (ECLUSA MARÍTIMA) === -->
+<section>
+    <div class="slide-main">
+        <h2>Três camadas <span class="accent">de tecnologia</span></h2>
+        <!-- @MIRA:SIZE 3/10 -->
+        <div class="anim-stage"><svg id="stage-eclusa" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+</section>
+
+<!-- === SLIDE 3 · TRILHA DO AMBIENTE DIGITAL SAS (FERROVIA DE 3 TRILHOS) === -->
+<section>
+    <div class="slide-main">
+        <h2>Apropriação do <span class="accent">Ambiente Digital SAS</span></h2>
+        <!-- @MIRA:SIZE 3/10 -->
+        <div class="anim-stage"><svg id="stage-ferrovia" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+</section>
+
+<!-- === SLIDE 4 · LÓGICA DIGITAL ABRE O PORTAL (COFRE DE PINOS) === -->
+<section>
+    <div class="slide-main">
+        <h2>Lógica Digital <span class="accent">destrava o Portal</span></h2>
+        <!-- @MIRA:SIZE 3/10 -->
+        <div class="anim-stage"><svg id="stage-cofre" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+</section>
+
+<!-- === SLIDE 5 · 6º ANO (TRIAGEM POSTAL E PRENSA ZIP) === -->
+<section>
+    <div class="slide-main">
+        <h2>6º ano: do <span class="accent">arquivo ao código</span></h2>
+        <!-- @MIRA:SIZE 3/10 -->
+        <div class="anim-stage"><svg id="stage-postal" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+</section>
+
+<!-- === SLIDE 6 · 7º ANO (RELOJOARIA, DEPURAÇÃO E LENTE IA) === -->
+<section>
+    <div class="slide-main">
+        <h2>7º ano: depurar, <span class="accent">proteger e prever</span></h2>
+        <!-- @MIRA:SIZE 3/10 -->
+        <div class="anim-stage"><svg id="stage-calibragem" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+</section>
+
+<!-- === SLIDE 7 · 8º ANO (BALANÇA DE AUDITORIA E FRACTAL RECURSIVO) === -->
+<section>
+    <div class="slide-main">
+        <h2>8º ano: auditar IA <span class="accent">e recursão</span></h2>
+        <!-- @MIRA:SIZE 3/10 -->
+        <div class="anim-stage"><svg id="stage-balanca" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+</section>
+
+<!-- === SLIDE 8 · AUDITORIA BNCC MCP (QUADRO DE DISJUNTORES) === -->
+<section>
+    <div class="slide-main">
+        <h2>Auditoria BNCC <span class="accent">via MCP oficial</span></h2>
+        <!-- @MIRA:SIZE 3/10 -->
+        <div class="anim-stage"><svg id="stage-disjuntores" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+</section>
+
+<!-- === SLIDE 9 · FECHAMENTO ESTRATÉGICO === -->
+<section style="position: relative;">
+    <div class="anim-stage" style="opacity: 0.32;"><svg id="stage-fechamento" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="slide-centro" style="max-width: 1080px; margin: 0 auto; gap: 18px;">
+        <span class="marca">Governança Pedagógica · Próximos Passos 2027</span>
+        <h2 style="margin-bottom: 4px;">Do diagnóstico ao <span class="accent">plano em ação</span></h2>
+
+        <div class="fechamento-grid">
+            <div class="fechamento-card">
+                <span class="fechamento-tag alt">Sem sobreposição docente</span>
+                <h3>Parceria com LP, MAT e áreas</h3>
+                <p>LP conduz a Seção Click! no campo discursivo, Matemática formaliza fluxogramas e estatística na Coleção Asas, e o CHC aprofunda programação, depuração, redes e IA usando o Livro Digital SAS como fonte verificada.</p>
+            </div>
+
+            <div class="fechamento-card">
+                <span class="fechamento-tag ok">Apropriação garantida</span>
+                <h3>Rotina viva no Portal SAS</h3>
+                <p>O suplemento exclusivo digital de Lógica (Vols. 1 a 3), a SAS TV, o Eureka! e os relatórios de simulados passam a ser operados e analisados dentro das aulas de CHC, criando hábito real de uso do 6º ao 8º ano.</p>
+            </div>
+
+            <div class="fechamento-card destaque">
+                <span class="fechamento-tag">Entregáveis prontos</span>
+                <h3>Matriz, Planilha e Portfólio</h3>
+                <p>Planilha articulada 2027 com 100% dos códigos BNCC auditados (incluindo EF06CO06, EF06CO07 e EF07CO06 prática) e portfólio trimestral do aluno: plano, código, registro de testes, fontes e explicação individual.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === NAVEGAÇÃO FLUTUANTE === -->
+<nav id="mira-nav" aria-label="Navegação da apresentação">
+    <button id="nav-btn-prev" class="nav-arrow" aria-label="Slide anterior" title="Slide anterior (←)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+    </button>
+    <span id="nav-counter" class="nav-counter">1 / 9</span>
+    <span class="nav-msg nav-msg-desktop">use as setas do teclado · E editar · P desenhar</span>
+    <span class="nav-msg nav-msg-mobile">toque para mudar</span>
+    <button id="nav-btn-next" class="nav-arrow" aria-label="Próximo slide" title="Próximo slide (→)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+    </button>
+</nav>
+
+<script>
+(function () {
+    'use strict';
+
+    function cor(nome, reserva) {
+        var v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+        return v || reserva;
+    }
+
+    var COR = {
+        marca: cor('--mira-primary', '#FF904D'),
+        acento: cor('--mira-accent-2', '#FFC766'),
+        ok: cor('--mira-crop', '#35D07F'),
+        alerta: cor('--mira-alert', '#FF6464'),
+        tinta: cor('--mira-text', '#ffffff'),
+        fundo: cor('--mira-bg', '#000000'),
+        suave: cor('--mira-text-soft', 'rgba(255, 255, 255, 0.72)'),
+        maisSuave: cor('--mira-text-softer', 'rgba(255, 255, 255, 0.48)'),
+        glow: cor('--mira-glow-soft', 'rgba(255, 144, 77, 0.18)'),
+        borda: cor('--mira-card-border', 'rgba(255, 255, 255, 0.14)'),
+        cardBg: cor('--mira-card-bg', 'rgba(255, 255, 255, 0.05)')
+    };
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function seg(t, a, b) { return clamp01((t - a) / (b - a)); }
+    function easeOut(u) { return 1 - Math.pow(1 - u, 3); }
+    function easeInOut(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+    function lerp(a, b, u) { return a + (b - a) * u; }
+
+    function reger(svgId, quadro) {
+        var svg = document.getElementById(svgId);
+        var slide = svg && svg.closest('section');
+        if (!slide || typeof IntersectionObserver !== 'function') {
+            d3.timer(function (ms) { quadro(ms); });
+            return;
+        }
+        var relogio = null, visivel = false;
+        d3.timer(function (ms) {
+            if (!visivel) { quadro(0); return; }
+            if (relogio === null) relogio = ms;
+            quadro(ms - relogio);
+        });
+        new IntersectionObserver(function (entradas) {
+            entradas.forEach(function (e) {
+                if (e.isIntersecting === visivel) return;
+                visivel = e.isIntersecting;
+                relogio = null;
+            });
+        }, { threshold: 0.55 }).observe(slide);
+    }
+
+    function palco(svgId) {
+        var svg = d3.select('#' + svgId);
+        if (svg.empty()) return null;
+        var caixa = svg.node().closest('.anim-stage');
+        var F = { W: 960, H: 460, topo: 8, alturaUtil: 444 };
+        F.vy = function (k) { return F.topo + F.alturaUtil * k; };
+
+        function casar() {
+            var r = caixa.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+                F.H = Math.round(F.W * r.height / r.width);
+            }
+            svg.attr('viewBox', '0 0 ' + F.W + ' ' + F.H);
+            F.topo = 6;
+            F.alturaUtil = F.H - 12;
+        }
+        casar();
+        window.addEventListener('resize', casar);
+        svg.selectAll('*').remove();
+        return { svg: svg, F: F };
+    }
+
+    /* =============================================================
+       SLIDE 2 · ECLUSA MARÍTIMA (3 CAMADAS DE TECNOLOGIA)
+       Domínio: navegação | Verbo: elevar | Movimento: degraus d'água
+       Ciclo: 11s | Repouso: 1.8s
+       ============================================================= */
+    function animEclusa(svgId) {
+        var p = palco(svgId); if (!p) return;
+        var svg = p.svg, F = p.F;
+        var g = svg.append('g');
+
+        var baseY = F.vy(0.84);
+        var chambers = [
+            { x: 65,  w: 255, lvl: F.vy(0.72), tag: 'CAMADA 1', titulo: 'Uso Instrumental', desc: 'Portal, Livro Digital e Eureka! como meio' },
+            { x: 350, w: 255, lvl: F.vy(0.50), tag: 'CAMADA 2', titulo: 'Transversal SAS', desc: 'Seção Click!, MAT, CI, GE, HI e Filosofia' },
+            { x: 635, w: 260, lvl: F.vy(0.28), tag: 'CAMADA 3', titulo: 'Intencional (CHC)', desc: 'Habilidades BNCC CO com evidência própria' }
+        ];
+
+        // Paredes da eclusa
+        chambers.forEach(function (c, i) {
+            g.append('rect')
+                .attr('x', c.x).attr('y', F.vy(0.14)).attr('width', c.w).attr('height', baseY - F.vy(0.14))
+                .attr('rx', 10)
+                .attr('fill', 'rgba(255,255,255,0.02)')
+                .attr('stroke', COR.borda).attr('stroke-width', 1.4);
+
+            // Rótulos no topo da câmara
+            g.append('text').attr('x', c.x + 14).attr('y', F.vy(0.10))
+                .attr('fill', i === 2 ? COR.marca : COR.acento)
+                .attr('font-size', 11).attr('font-weight', 800).attr('letter-spacing', '0.1em')
+                .text(c.tag);
+            g.append('text').attr('x', c.x + 14).attr('y', F.vy(0.92))
+                .attr('fill', COR.tinta).attr('font-size', 14).attr('font-weight', 700)
+                .text(c.titulo);
+            g.append('text').attr('x', c.x + 14).attr('y', F.vy(0.97))
+                .attr('fill', COR.suave).attr('font-size', 11)
+                .text(c.desc);
+        });
+
+        // Água dinâmica em cada câmara
+        var aguas = chambers.map(function (c, i) {
+            return g.append('rect')
+                .attr('x', c.x + 2).attr('width', c.w - 4).attr('rx', 6)
+                .attr('fill', i === 2 ? 'rgba(255,144,77,0.22)' : (i === 1 ? 'rgba(255,199,102,0.16)' : 'rgba(255,255,255,0.09)'))
+                .attr('stroke', i === 2 ? COR.marca : (i === 1 ? COR.acento : COR.maisSuave))
+                .attr('stroke-width', 1.5);
+        });
+
+        // Comportas entre câmaras
+        var gate1 = g.append('rect').attr('x', 330).attr('width', 10).attr('rx', 3).attr('fill', COR.acento);
+        var gate2 = g.append('rect').attr('x', 615).attr('width', 10).attr('rx', 3).attr('fill', COR.marca);
+
+        // Barco (atividade pedagógica subindo de nível)
+        var barco = g.append('g');
+        barco.append('path')
+            .attr('d', 'M -36 0 L 36 0 L 26 16 L -26 16 Z')
+            .attr('fill', COR.marca).attr('stroke', COR.tinta).attr('stroke-width', 1.4);
+        barco.append('rect').attr('x', -14).attr('y', -16).attr('width', 28).attr('height', 15).attr('rx', 3)
+            .attr('fill', COR.tinta);
+        barco.append('text').attr('x', 0).attr('y', -5).attr('text-anchor', 'middle')
+            .attr('fill', '#000').attr('font-size', 9.5).attr('font-weight', 800).text('AULA');
+
+        // Indicador de nível / selo BNCC no topo da Câmara 3
+        var selo = g.append('g').attr('opacity', 0);
+        selo.append('rect').attr('x', 668).attr('y', F.vy(0.16)).attr('width', 196).attr('height', 28).attr('rx', 14)
+            .attr('fill', 'rgba(53,208,127,0.18)').attr('stroke', COR.ok).attr('stroke-width', 1.4);
+        selo.append('text').attr('x', 766).attr('y', F.vy(0.16) + 18).attr('text-anchor', 'middle')
+            .attr('fill', COR.ok).attr('font-size', 11.5).attr('font-weight', 800)
+            .text('EVIDÊNCIA BNCC CO ATIVA');
+
+        // Contrafactual: aviso sutil na comporta 2 quando ainda fechada
+        var aviso = g.append('text').attr('x', 478).attr('y', F.vy(0.22)).attr('text-anchor', 'middle')
+            .attr('fill', COR.maisSuave).attr('font-size', 11).attr('font-style', 'italic')
+            .text('Sem intencionalidade do CHC, a prática estaciona na camada anterior');
+
+        var CICLO = 11000;
+        reger(svgId, function (ms) {
+            var t = (ms % CICLO) / CICLO;
+            // Fases:
+            // 0.00-0.16: barco entra câmara 1 (nível baixo)
+            // 0.16-0.28: comporta 1 abre, barco cruza p/ câmara 2
+            // 0.28-0.44: câmara 2 enche e eleva o barco
+            // 0.44-0.56: comporta 2 abre, barco cruza p/ câmara 3
+            // 0.56-0.72: câmara 3 enche ao máximo e acende selo BNCC
+            // 0.72-0.88: repouso de leitura (1.76s)
+            // 0.88-1.00: drenagem suave e retorno oculto
+            var y1 = chambers[0].lvl;
+            var y2 = lerp(chambers[0].lvl, chambers[1].lvl, easeInOut(seg(t, 0.28, 0.44)) * (1 - easeInOut(seg(t, 0.88, 0.98))));
+            var y3 = lerp(chambers[1].lvl, chambers[2].lvl, easeInOut(seg(t, 0.56, 0.72)) * (1 - easeInOut(seg(t, 0.88, 0.98))));
+
+            [y1, y2, y3].forEach(function (yy, idx) {
+                aguas[idx].attr('y', yy).attr('height', Math.max(8, baseY - yy));
+            });
+
+            // Comportas descem para abrir passagem
+            var open1 = Math.sin(seg(t, 0.15, 0.30) * Math.PI);
+            var open2 = Math.sin(seg(t, 0.43, 0.58) * Math.PI);
+            var gTop = F.vy(0.18), gH = baseY - gTop;
+            gate1.attr('y', gTop + open1 * (gH * 0.55)).attr('height', gH * (1 - open1 * 0.55));
+            gate2.attr('y', gTop + open2 * (gH * 0.55)).attr('height', gH * (1 - open2 * 0.55));
+
+            // Posição do barco
+            var bx, by, op = 1;
+            if (t < 0.16) {
+                bx = lerp(110, 195, easeOut(seg(t, 0.0, 0.14)));
+                by = y1 - 12;
+            } else if (t < 0.28) {
+                bx = lerp(195, 478, easeInOut(seg(t, 0.16, 0.28)));
+                by = y1 - 12;
+            } else if (t < 0.44) {
+                bx = 478;
+                by = y2 - 12;
+            } else if (t < 0.56) {
+                bx = lerp(478, 765, easeInOut(seg(t, 0.44, 0.56)));
+                by = y2 - 12;
+            } else if (t < 0.88) {
+                bx = 765;
+                by = y3 - 12;
+            } else {
+                bx = lerp(765, 860, easeInOut(seg(t, 0.88, 0.96)));
+                by = y3 - 12;
+                op = 1 - seg(t, 0.88, 0.96);
+            }
+            var bob = Math.sin(ms * 0.003) * 2.2;
+            barco.attr('transform', 'translate(' + bx + ',' + (by + bob) + ')').attr('opacity', op);
+            selo.attr('opacity', easeOut(seg(t, 0.68, 0.76)) * (1 - seg(t, 0.88, 0.95)));
+            aviso.attr('opacity', 0.55 + 0.35 * (1 - seg(t, 0.56, 0.72)));
+        });
+    }
+
+    /* =============================================================
+       SLIDE 3 · ESTAÇÃO FERROVIÁRIA DE 3 TRILHOS (AMBIENTE DIGITAL SAS)
+       Domínio: ferrovia | Verbo: desviar | Movimento: comboio por estações
+       Ciclo: 12s | Repouso: 1.5s
+       ============================================================= */
+    function animFerrovia(svgId) {
+        var p = palco(svgId); if (!p) return;
+        var svg = p.svg, F = p.F;
+        var g = svg.append('g');
+
+        var estacoes = [
+            { x: 185, y: F.vy(0.32), ano: '6º ANO', titulo: 'Onboarding e Pastas', sub: 'Login Portal · Livro Digital · SAS TV' },
+            { x: 480, y: F.vy(0.54), ano: '7º ANO', titulo: 'Fluência e Segurança', sub: 'HTTPS · Debugging Eureka! · Lógica 2' },
+            { x: 775, y: F.vy(0.32), ano: '8º ANO', titulo: 'Autonomia Crítica', sub: 'Auditoria IA · Termos SAS · Relatórios' }
+        ];
+
+        // Trilho principal em curva suave
+        var trilhaPath = 'M 75 ' + F.vy(0.32) +
+            ' L 295 ' + F.vy(0.32) +
+            ' C 350 ' + F.vy(0.32) + ', 360 ' + F.vy(0.54) + ', 410 ' + F.vy(0.54) +
+            ' L 550 ' + F.vy(0.54) +
+            ' C 600 ' + F.vy(0.54) + ', 610 ' + F.vy(0.32) + ', 665 ' + F.vy(0.32) +
+            ' L 895 ' + F.vy(0.32);
+
+        // Trilho de desvio (contrafactual: acesso sem mediação CHC)
+        var desvioPath = 'M 335 ' + F.vy(0.42) + ' Q 480 ' + F.vy(0.76) + ' 625 ' + F.vy(0.42);
+        g.append('path').attr('d', desvioPath).attr('fill', 'none')
+            .attr('stroke', 'rgba(255,100,100,0.30)').attr('stroke-width', 2).attr('stroke-dasharray', '6,6');
+        g.append('text').attr('x', 480).attr('y', F.vy(0.76)).attr('text-anchor', 'middle')
+            .attr('fill', 'rgba(255,100,100,0.75)').attr('font-size', 11)
+            .text('Desvio bloqueado: sem mediação do CHC, o login vira acesso esporádico');
+
+        var trilho = g.append('path').attr('d', trilhaPath).attr('fill', 'none')
+            .attr('stroke', 'rgba(255,255,255,0.20)').attr('stroke-width', 6).attr('stroke-linecap', 'round');
+        g.append('path').attr('d', trilhaPath).attr('fill', 'none')
+            .attr('stroke', COR.marca).attr('stroke-width', 2).attr('stroke-dasharray', '10,8').attr('opacity', 0.75);
+
+        // Estações
+        var semaforos = [];
+        estacoes.forEach(function (e, i) {
+            var eg = g.append('g').attr('transform', 'translate(' + e.x + ',' + e.y + ')');
+            eg.append('rect').attr('x', -108).attr('y', -64).attr('width', 216).attr('height', 50).attr('rx', 10)
+                .attr('fill', 'rgba(18,18,24,0.92)').attr('stroke', i === 2 ? COR.marca : COR.borda).attr('stroke-width', 1.4);
+            eg.append('text').attr('x', -94).attr('y', -46).attr('fill', i === 2 ? COR.marca : COR.acento)
+                .attr('font-size', 10.5).attr('font-weight', 800).attr('letter-spacing', '0.08em').text(e.ano + ' · ' + e.titulo.toUpperCase());
+            eg.append('text').attr('x', -94).attr('y', -27).attr('fill', COR.suave)
+                .attr('font-size', 10.5).text(e.sub);
+
+            // Nó da plataforma e semáforo
+            eg.append('circle').attr('cx', 0).attr('cy', 0).attr('r', 10)
+                .attr('fill', COR.fundo).attr('stroke', COR.marca).attr('stroke-width', 2.5);
+            var luz = eg.append('circle').attr('cx', 92).attr('cy', -46).attr('r', 5)
+                .attr('fill', COR.maisSuave);
+            semaforos.push(luz);
+        });
+
+        // Legenda inferior dos 5 recursos SAS
+        var recursos = ['Portal SAS', 'Livro Digital', 'Lógica 1 a 3', 'SAS TV', 'Eureka! e Relatórios'];
+        recursos.forEach(function (rec, idx) {
+            var rx = 95 + idx * 158;
+            g.append('rect').attr('x', rx).attr('y', F.vy(0.84)).attr('width', 142).attr('height', 30).attr('rx', 15)
+                .attr('fill', COR.cardBg).attr('stroke', COR.borda);
+            g.append('text').attr('x', rx + 71).attr('y', F.vy(0.84) + 19).attr('text-anchor', 'middle')
+                .attr('fill', COR.tinta).attr('font-size', 11).attr('font-weight', 600).text(rec);
+        });
+
+        // 4 vagões que percorrem o trilho em comboio
+        var nomesVagoes = ['EUREKA!', 'SAS TV', 'LÓGICA', 'PORTAL'];
+        var vagoes = nomesVagoes.map(function (lbl, i) {
+            var vg = g.append('g');
+            vg.append('rect').attr('x', -32).attr('y', -13).attr('width', 64).attr('height', 26).attr('rx', 6)
+                .attr('fill', i === 3 ? COR.marca : 'rgba(24,24,32,0.95)')
+                .attr('stroke', i === 3 ? COR.tinta : COR.acento).attr('stroke-width', 1.6);
+            vg.append('text').attr('x', 0).attr('y', 4).attr('text-anchor', 'middle')
+                .attr('fill', i === 3 ? '#000' : COR.tinta).attr('font-size', 9.5).attr('font-weight', 800).text(lbl);
+            return vg;
+        });
+
+        var pathNode = trilho.node();
+        var totalLen = pathNode.getTotalLength();
+        var CICLO = 12000;
+
+        reger(svgId, function (ms) {
+            var t = (ms % CICLO) / CICLO;
+            // Avança de 0.04 até 0.86, repouso 0.86..1.00 (1.68s)
+            var prog = easeInOut(seg(t, 0.04, 0.86));
+            vagoes.forEach(function (vg, idx) {
+                var offset = idx * 0.095;
+                var u = clamp01(prog - offset * 0.65);
+                var pt = pathNode.getPointAtLength(u * totalLen);
+                var pt2 = pathNode.getPointAtLength(Math.min(totalLen, u * totalLen + 2));
+                var ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI;
+                var op = seg(t, 0.02, 0.08) * (1 - seg(t, 0.90, 0.98));
+                vg.attr('transform', 'translate(' + pt.x + ',' + pt.y + ') rotate(' + (ang * 0.45) + ')')
+                  .attr('opacity', op);
+            });
+
+            semaforos[0].attr('fill', t > 0.14 && t < 0.92 ? COR.ok : COR.maisSuave);
+            semaforos[1].attr('fill', t > 0.44 && t < 0.92 ? COR.ok : COR.maisSuave);
+            semaforos[2].attr('fill', t > 0.74 && t < 0.94 ? COR.ok : COR.maisSuave);
+        });
+    }
+
+    /* =============================================================
+       SLIDE 4 · COFRE DE PINOS COM CHAVE DIGITAL (LÓGICA 1–3)
+       Domínio: serralheria | Verbo: destravar | Movimento: encaixe + ferrolho
+       Ciclo: 10.5s | Repouso: 1.7s
+       ============================================================= */
+    function animCofre(svgId) {
+        var p = palco(svgId); if (!p) return;
+        var svg = p.svg, F = p.F;
+        var g = svg.append('g');
+
+        var cy = F.vy(0.48);
+
+        // Cilindro da fechadura (Portal SAS)
+        g.append('rect').attr('x', 330).attr('y', F.vy(0.14)).attr('width', 310).attr('height', F.alturaUtil * 0.68).attr('rx', 16)
+            .attr('fill', 'rgba(20,20,28,0.92)').attr('stroke', COR.borda).attr('stroke-width', 1.8);
+        g.append('text').attr('x', 485).attr('y', F.vy(0.21)).attr('text-anchor', 'middle')
+            .attr('fill', COR.maisSuave).attr('font-size', 11).attr('font-weight', 700).attr('letter-spacing', '0.12em')
+            .text('PORTAL SAS · CONTEÚDO EXCLUSIVO DIGITAL');
+
+        // Linha de cisalhamento (shear line)
+        g.append('line').attr('x1', 350).attr('y1', cy - 28).attr('x2', 620).attr('y2', cy - 28)
+            .attr('stroke', COR.marca).attr('stroke-width', 1.2).attr('stroke-dasharray', '4,4').attr('opacity', 0.65);
+
+        // 3 pinos (6º, 7º, 8º ano)
+        var pinosDados = [
+            { x: 405, baseH: 52, targetLift: 24, ano: '6º', tema: 'Lógica 1' },
+            { x: 485, baseH: 64, targetLift: 36, ano: '7º', tema: 'Lógica 2' },
+            { x: 565, baseH: 48, targetLift: 20, ano: '8º', tema: 'Lógica 3' }
+        ];
+        var pinos = pinosDados.map(function (d) {
+            var pg = g.append('g');
+            // Canal do pino
+            g.append('rect').attr('x', d.x - 16).attr('y', F.vy(0.26)).attr('width', 32).attr('height', 96).attr('rx', 6)
+                .attr('fill', 'rgba(255,255,255,0.03)').attr('stroke', 'rgba(255,255,255,0.08)');
+            var pino = pg.append('rect').attr('x', d.x - 11).attr('y', cy - 28).attr('width', 22).attr('height', 42).attr('rx', 4)
+                .attr('fill', COR.acento);
+            g.append('text').attr('x', d.x).attr('y', F.vy(0.76)).attr('text-anchor', 'middle')
+                .attr('fill', COR.tinta).attr('font-size', 12).attr('font-weight', 800).text(d.tema);
+            g.append('text').attr('x', d.x).attr('y', F.vy(0.81)).attr('text-anchor', 'middle')
+                .attr('fill', COR.suave).attr('font-size', 10.5).text(d.ano + ' ano');
+            return { el: pino, d: d };
+        });
+
+        // Chave "Lógica 1–3 Digital" entrando pela esquerda
+        var chave = g.append('g');
+        chave.append('rect').attr('x', -245).attr('y', -22).attr('width', 94).attr('height', 44).attr('rx', 22)
+            .attr('fill', COR.marca);
+        chave.append('text').attr('x', -198).attr('y', 4).attr('text-anchor', 'middle')
+            .attr('fill', '#000').attr('font-size', 11).attr('font-weight', 800).text('LÓGICA SAS');
+        chave.append('path')
+            .attr('d', 'M -155 -8 L 60 -8 L 60 8 L 40 8 L 32 18 L 16 18 L 8 8 L -28 8 L -38 22 L -56 22 L -66 8 L -102 8 L -112 16 L -126 16 L -136 8 L -155 8 Z')
+            .attr('fill', COR.marca).attr('stroke', COR.tinta).attr('stroke-width', 1.2);
+
+        // Ferrolho à direita que destrava o acesso recorrente
+        var ferrolho = g.append('rect').attr('x', 640).attr('y', cy - 18).attr('width', 78).attr('height', 36).attr('rx', 6)
+            .attr('fill', COR.maisSuave);
+
+        // Porta de resultado à direita
+        var painel = g.append('g').attr('transform', 'translate(730,' + F.vy(0.24) + ')');
+        var painelBox = painel.append('rect').attr('width', 175).attr('height', F.alturaUtil * 0.48).attr('rx', 14)
+            .attr('fill', COR.cardBg).attr('stroke', COR.borda).attr('stroke-width', 1.5);
+        painel.append('text').attr('x', 88).attr('y', 36).attr('text-anchor', 'middle')
+            .attr('fill', COR.tinta).attr('font-size', 13).attr('font-weight', 800).text('ACESSO QUINZENAL');
+        var statusTxt = painel.append('text').attr('x', 88).attr('y', 68).attr('text-anchor', 'middle')
+            .attr('fill', COR.maisSuave).attr('font-size', 11.5).attr('font-weight', 700).text('PORTAL TRAVADO');
+        painel.append('text').attr('x', 88).attr('y', 102).attr('text-anchor', 'middle')
+            .attr('fill', COR.suave).attr('font-size', 11).text('100% dos alunos no');
+        painel.append('text').attr('x', 88).attr('y', 118).attr('text-anchor', 'middle')
+            .attr('fill', COR.suave).attr('font-size', 11).text('ambiente digital SAS');
+
+        g.append('text').attr('x', 485).attr('y', F.vy(0.93)).attr('text-anchor', 'middle')
+            .attr('fill', COR.suave).attr('font-size', 12)
+            .text('Suplemento de Lógica existe apenas em formato digital: cria necessidade real de entrar no Portal SAS');
+
+        var CICLO = 10500;
+        reger(svgId, function (ms) {
+            var t = (ms % CICLO) / CICLO;
+            // 0.05..0.38 chave desliza para dentro; 0.40..0.54 ferrolho recua; 0.54..0.82 aberto (repouso); 0.84..0.98 chave recua
+            var ins = easeInOut(seg(t, 0.05, 0.38)) * (1 - easeInOut(seg(t, 0.84, 0.98)));
+            var kx = lerp(290, 550, ins);
+            chave.attr('transform', 'translate(' + kx + ',' + (cy + 14) + ')');
+
+            pinos.forEach(function (item, idx) {
+                var trigger = 0.14 + idx * 0.08;
+                var lift = easeOut(seg(t, trigger, trigger + 0.09)) * (1 - easeInOut(seg(t, 0.84, 0.95)));
+                item.el
+                    .attr('y', (cy - 18) - lift * item.d.targetLift)
+                    .attr('fill', lift > 0.8 ? COR.ok : COR.acento);
+            });
+
+            var open = easeOut(seg(t, 0.42, 0.54)) * (1 - easeInOut(seg(t, 0.82, 0.92)));
+            ferrolho.attr('x', lerp(640, 608, open)).attr('fill', open > 0.7 ? COR.ok : COR.maisSuave);
+            painelBox.attr('stroke', open > 0.7 ? COR.ok : COR.borda)
+                     .attr('fill', open > 0.7 ? 'rgba(53,208,127,0.12)' : COR.cardBg);
+            statusTxt.text(open > 0.7 ? 'PORTAL DESTRAVADO' : 'PORTAL TRAVADO')
+                     .attr('fill', open > 0.7 ? COR.ok : COR.maisSuave);
+        });
+    }
+
+    /* =============================================================
+       SLIDE 5 · 6º ANO: TRIAGEM POSTAL E PRENSA .ZIP
+       Domínio: correios | Verbo: empacotar | Movimento: esteira + prensa
+       Ciclo: 11.5s | Repouso: 1.5s
+       ============================================================= */
+    function animPostal(svgId) {
+        var p = palco(svgId); if (!p) return;
+        var svg = p.svg, F = p.F;
+        var g = svg.append('g');
+
+        var beltY = F.vy(0.60);
+        // Esteira
+        g.append('rect').attr('x', 50).attr('y', beltY).attr('width', 860).attr('height', 16).attr('rx', 8)
+            .attr('fill', 'rgba(255,255,255,0.08)').attr('stroke', COR.borda);
+
+        // 3 estações na esteira (Livros 1, 2, 3)
+        var est = [
+            { x: 185, tri: '1º TRI · LIVRO 1', nome: 'Metadados e Pacotes', det: 'EF06CO07/08 · SAS TV e Pastas' },
+            { x: 480, tri: '2º TRI · LIVRO 2', nome: 'Lógica e Blocos', det: 'EF06CO01–06 · Eureka! e Scratch' },
+            { x: 775, tri: '3º TRI · LIVRO 3', nome: 'Prensa .ZIP e Jornal', det: 'EF06CO10 · EF06MA13/33' }
+        ];
+        est.forEach(function (e, i) {
+            g.append('rect').attr('x', e.x - 115).attr('y', F.vy(0.14)).attr('width', 230).attr('height', 72).attr('rx', 12)
+                .attr('fill', COR.cardBg).attr('stroke', i === 2 ? COR.marca : COR.borda);
+            g.append('text').attr('x', e.x).attr('y', F.vy(0.14) + 22).attr('text-anchor', 'middle')
+                .attr('fill', COR.acento).attr('font-size', 10.5).attr('font-weight', 800).text(e.tri);
+            g.append('text').attr('x', e.x).attr('y', F.vy(0.14) + 42).attr('text-anchor', 'middle')
+                .attr('fill', COR.tinta).attr('font-size', 13.5).attr('font-weight', 800).text(e.nome);
+            g.append('text').attr('x', e.x).attr('y', F.vy(0.14) + 60).attr('text-anchor', 'middle')
+                .attr('fill', COR.suave).attr('font-size', 10.5).text(e.det);
+        });
+
+        // Prensa no 3º trimestre
+        var prensa = g.append('rect').attr('x', 725).attr('y', F.vy(0.34)).attr('width', 100).attr('height', 24).attr('rx', 5)
+            .attr('fill', COR.marca);
+
+        // Pacote que percorre a esteira e muda de estado
+        var item = g.append('g');
+        var itemBox = item.append('rect').attr('x', -48).attr('y', -44).attr('width', 96).attr('height', 42).attr('rx', 6)
+            .attr('fill', 'rgba(255,255,255,0.12)').attr('stroke', COR.tinta).attr('stroke-width', 1.6);
+        var itemTxt = item.append('text').attr('x', 0).attr('y', -20).attr('text-anchor', 'middle')
+            .attr('fill', COR.tinta).attr('font-size', 11).attr('font-weight', 800).text('SEM NOME');
+        var seloMeta = item.append('rect').attr('x', 16).attr('y', -40).attr('width', 26).attr('height', 12).attr('rx', 3)
+            .attr('fill', COR.ok).attr('opacity', 0);
+
+        // Rodinhas da esteira
+        var rodas = d3.range(9).map(function (i) {
+            return g.append('circle').attr('cx', 85 + i * 98).attr('cy', beltY + 8).attr('r', 4).attr('fill', COR.marca).attr('opacity', 0.55);
+        });
+
+        // Painel de tamanho reduzido (taxa percentual EF06MA13)
+        var medidor = g.append('text').attr('x', 480).attr('y', F.vy(0.84)).attr('text-anchor', 'middle')
+            .attr('fill', COR.acento).attr('font-size', 13).attr('font-weight', 700)
+            .text('Livro "Mandela" e "Histórias da Preta" -> "A droga da obediência" -> "Pequenos delitos"');
+
+        var CICLO = 11500;
+        reger(svgId, function (ms) {
+            var t = (ms % CICLO) / CICLO;
+            // Posição X com paradas nas 3 estações
+            var x;
+            if (t < 0.22) x = lerp(90, 185, easeOut(seg(t, 0.0, 0.14)));
+            else if (t < 0.52) x = lerp(185, 480, easeInOut(seg(t, 0.22, 0.38)));
+            else if (t < 0.85) x = lerp(480, 775, easeInOut(seg(t, 0.52, 0.66)));
+            else x = lerp(775, 880, easeInOut(seg(t, 0.85, 0.96)));
+
+            // Prensa desce em 0.68..0.78 e comprime caixa
+            var compress = Math.sin(seg(t, 0.68, 0.80) * Math.PI);
+            var comprimido = t >= 0.74;
+            prensa.attr('y', F.vy(0.34) + compress * (beltY - F.vy(0.34) - 42));
+
+            var w = comprimido ? 62 : 96;
+            var h = comprimido ? 28 : 42;
+            itemBox.attr('x', -w / 2).attr('y', -h - 2).attr('width', w).attr('height', h)
+                   .attr('fill', comprimido ? 'rgba(53,208,127,0.22)' : (t > 0.38 ? 'rgba(255,144,77,0.22)' : 'rgba(255,255,255,0.12)'))
+                   .attr('stroke', comprimido ? COR.ok : (t > 0.38 ? COR.marca : COR.tinta));
+
+            var label = 'ARQUIVO ?';
+            if (t >= 0.14 && t < 0.38) label = 'METADADOS';
+            else if (t >= 0.38 && t < 0.74) label = 'BLOCO E/S';
+            else if (t >= 0.74) label = 'JORNAL.ZIP';
+            itemTxt.attr('y', -h / 2 + 2).text(label);
+            seloMeta.attr('opacity', t >= 0.14 && !comprimido ? 1 : 0);
+
+            var op = seg(t, 0.0, 0.06) * (1 - seg(t, 0.89, 0.97));
+            item.attr('transform', 'translate(' + x + ',' + beltY + ')').attr('opacity', op);
+
+            rodas.forEach(function (r, idx) {
+                r.attr('opacity', 0.35 + 0.55 * Math.abs(Math.sin(ms * 0.004 + idx)));
+            });
+            medidor.attr('fill', comprimido ? COR.ok : COR.acento)
+                   .text(comprimido ? 'Compactação concluída: 12 MB -> 4,2 MB (redução de 65% · EF06MA13)' : 'Mandela e Histórias da Preta  ·  A droga da obediência  ·  Pequenos delitos');
+        });
+    }
+
+    /* =============================================================
+       SLIDE 6 · 7º ANO: BANCA DE CALIBRAGEM, ESCUDO HTTPS E LENTE IA
+       Domínio: oficina de precisão | Verbo: calibrar | Movimento: ajuste + varredura
+       Ciclo: 12s | Repouso: 1.6s
+       ============================================================= */
+    function animCalibragem(svgId) {
+        var p = palco(svgId); if (!p) return;
+        var svg = p.svg, F = p.F;
+        var g = svg.append('g');
+
+        // 3 bancadas lado a lado com história encadeada
+        var cols = [
+            { x: 180, titulo: '1T · HTTPS no Portal SAS', sub: 'EF07CO06 e EF07CO07 (MD)' },
+            { x: 480, titulo: '2T · Debugging e NBR 9050', sub: 'EF07CO02/05 · Eureka! e PictoBlox' },
+            { x: 780, titulo: '3T · IA Preditiva Pantanal', sub: 'EF07CO11 (CD) · SAS TV e ML' }
+        ];
+        cols.forEach(function (c, i) {
+            g.append('rect').attr('x', c.x - 130).attr('y', F.vy(0.12)).attr('width', 260).attr('height', F.alturaUtil * 0.72).attr('rx', 14)
+                .attr('fill', COR.cardBg).attr('stroke', i === 1 ? COR.marca : COR.borda);
+            g.append('text').attr('x', c.x).attr('y', F.vy(0.18)).attr('text-anchor', 'middle')
+                .attr('fill', COR.tinta).attr('font-size', 13).attr('font-weight', 800).text(c.titulo);
+            g.append('text').attr('x', c.x).attr('y', F.vy(0.23)).attr('text-anchor', 'middle')
+                .attr('fill', COR.acento).attr('font-size', 10.5).attr('font-weight', 600).text(c.sub);
+        });
+
+        // BANCADA 1: Escudo HTTPS fechando a porta de login
+        var cy = F.vy(0.54);
+        var shield = g.append('path')
+            .attr('d', 'M 180 ' + (cy - 44) + ' L 218 ' + (cy - 28) + ' L 218 ' + (cy + 8) + ' Q 218 ' + (cy + 36) + ' 180 ' + (cy + 52) + ' Q 142 ' + (cy + 36) + ' 142 ' + (cy + 8) + ' L 142 ' + (cy - 28) + ' Z')
+            .attr('fill', 'rgba(255,100,100,0.16)').attr('stroke', COR.alerta).attr('stroke-width', 2);
+        var shieldTxt = g.append('text').attr('x', 180).attr('y', cy + 6).attr('text-anchor', 'middle')
+            .attr('fill', COR.alerta).attr('font-size', 13).attr('font-weight', 800).text('HTTP !');
+        g.append('text').attr('x', 180).attr('y', F.vy(0.78)).attr('text-anchor', 'middle')
+            .attr('fill', COR.suave).attr('font-size', 10.5).text('15 min práticos na tela de login SAS');
+
+        // BANCADA 2: Rampa de acessibilidade sendo calibrada (bug > 8.33% -> corrigido <= 8.33%)
+        g.append('line').attr('x1', 385).attr('y1', cy + 36).attr('x2', 575).attr('y2', cy + 36)
+            .attr('stroke', COR.borda).attr('stroke-width', 2);
+        var rampa = g.append('line').attr('x1', 395).attr('y1', cy + 36).attr('x2', 560).attr('y2', cy - 30)
+            .attr('stroke', COR.alerta).attr('stroke-width', 4).attr('stroke-linecap', 'round');
+        var angTxt = g.append('text').attr('x', 480).attr('y', F.vy(0.36)).attr('text-anchor', 'middle')
+            .attr('fill', COR.alerta).attr('font-size', 12.5).attr('font-weight', 800).text('BUG: inclinação 18%');
+        g.append('text').attr('x', 480).attr('y', F.vy(0.78)).attr('text-anchor', 'middle')
+            .attr('fill', COR.suave).attr('font-size', 10.5).text('Diário de Debugging + Grafos SP');
+
+        // BANCADA 3: Lente de visão computacional + barra de confiança (regra fixa != IA)
+        g.append('rect').attr('x', 695).attr('y', cy - 42).attr('width', 170).attr('height', 64).attr('rx', 10)
+            .attr('fill', 'rgba(255,255,255,0.04)').attr('stroke', COR.borda);
+        var scanLine = g.append('line').attr('x1', 700).attr('x2', 860).attr('stroke', COR.marca).attr('stroke-width', 2.2);
+        var mlLabel = g.append('text').attr('x', 780).attr('y', cy - 6).attr('text-anchor', 'middle')
+            .attr('fill', COR.tinta).attr('font-size', 12).attr('font-weight', 700).text('Dataset: Onça · Tuiuiú');
+        g.append('rect').attr('x', 705).attr('y', cy + 34).attr('width', 150).attr('height', 12).attr('rx', 6)
+            .attr('fill', 'rgba(255,255,255,0.08)');
+        var confBar = g.append('rect').attr('x', 705).attr('y', cy + 34).attr('width', 20).attr('height', 12).attr('rx', 6)
+            .attr('fill', COR.ok);
+        var confTxt = g.append('text').attr('x', 780).attr('y', F.vy(0.78)).attr('text-anchor', 'middle')
+            .attr('fill', COR.suave).attr('font-size', 10.5).text('Confiança média (EF07MA35): 0%');
+
+        var CICLO = 12000;
+        reger(svgId, function (ms) {
+            var t = (ms % CICLO) / CICLO;
+            // Beat 1 (0.08..0.28): HTTPS ativa
+            var httpsOn = t >= 0.18 && t < 0.94;
+            shield.attr('stroke', httpsOn ? COR.ok : COR.alerta)
+                  .attr('fill', httpsOn ? 'rgba(53,208,127,0.18)' : 'rgba(255,100,100,0.16)');
+            shieldTxt.text(httpsOn ? 'HTTPS ✓' : 'HTTP !').attr('fill', httpsOn ? COR.ok : COR.alerta);
+
+            // Beat 2 (0.30..0.55): rampa é depurada de 18% para 8.0%
+            var fix = easeInOut(seg(t, 0.30, 0.52)) * (1 - easeInOut(seg(t, 0.92, 0.99)));
+            var topY = lerp(cy - 34, cy + 12, fix);
+            var inc = lerp(18.0, 8.0, fix);
+            rampa.attr('y2', topY).attr('stroke', inc <= 8.33 ? COR.ok : COR.alerta);
+            angTxt.text(inc <= 8.33 ? 'OK: inclinação ' + inc.toFixed(1) + '% (NBR)' : 'BUG: inclinação ' + inc.toFixed(1) + '%')
+                  .attr('fill', inc <= 8.33 ? COR.ok : COR.alerta);
+
+            // Beat 3 (0.56..0.82): varredura ML e barra de confiança
+            var mlU = easeOut(seg(t, 0.56, 0.80)) * (1 - easeInOut(seg(t, 0.92, 0.99)));
+            var sy = (cy - 38) + ((Math.sin(ms * 0.005) + 1) / 2) * 54;
+            scanLine.attr('y1', sy).attr('y2', sy).attr('opacity', t >= 0.54 ? 0.9 : 0.25);
+            confBar.attr('width', Math.max(8, mlU * 138));
+            confTxt.text('Confiança média (EF07MA35): ' + Math.round(mlU * 92) + '%');
+            mlLabel.text(mlU > 0.7 ? 'Classe: Onça-pintada' : 'Dataset: Onça · Tuiuiú');
+        });
+    }
+
+    /* =============================================================
+       SLIDE 7 · 8º ANO: BALANÇA DE AUDITORIA IA + PADRÃO FRACTAL
+       Domínio: metrologia | Verbo: pesar e traçar | Movimento: equilíbrio + recursão
+       Ciclo: 12.5s | Repouso: 1.8s
+       ============================================================= */
+    function animBalanca(svgId) {
+        var p = palco(svgId); if (!p) return;
+        var svg = p.svg, F = p.F;
+        var g = svg.append('g');
+
+        // Esquerda: Balança de auditoria (IA Generativa x Livro Digital SAS)
+        var bx = 290, by = F.vy(0.46);
+        g.append('text').attr('x', bx).attr('y', F.vy(0.14)).attr('text-anchor', 'middle')
+            .attr('fill', COR.acento).attr('font-size', 11.5).attr('font-weight', 800).attr('letter-spacing', '0.08em')
+            .text('1T E 2T · AUDITORIA DE IA E VIESES (EF08CO11 / EF08CO04)');
+
+        // Pedestal da balança
+        g.append('path').attr('d', 'M ' + (bx - 55) + ' ' + F.vy(0.76) + ' L ' + (bx + 55) + ' ' + F.vy(0.76) + ' L ' + bx + ' ' + by + ' Z')
+            .attr('fill', 'rgba(255,255,255,0.06)').attr('stroke', COR.borda).attr('stroke-width', 1.6);
+
+        var trave = g.append('g').attr('transform', 'translate(' + bx + ',' + by + ')');
+        trave.append('line').attr('x1', -155).attr('y1', 0).attr('x2', 155).attr('y2', 0)
+            .attr('stroke', COR.tinta).attr('stroke-width', 3).attr('stroke-linecap', 'round');
+
+        // Prato esquerdo: Prompt / IA
+        var pEsq = trave.append('g').attr('transform', 'translate(-145, 0)');
+        pEsq.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 48).attr('stroke', COR.maisSuave);
+        pEsq.append('rect').attr('x', -58).attr('y', 48).attr('width', 116).attr('height', 30).attr('rx', 6)
+            .attr('fill', 'rgba(255,100,100,0.18)').attr('stroke', COR.alerta);
+        pEsq.append('text').attr('x', 0).attr('y', 67).attr('text-anchor', 'middle')
+            .attr('fill', COR.tinta).attr('font-size', 10.5).attr('font-weight', 700).text('RESPOSTA IA');
+
+        // Prato direito: Livro Digital SAS (contrapeso verificador)
+        var pDir = trave.append('g').attr('transform', 'translate(145, 0)');
+        pDir.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 48).attr('stroke', COR.maisSuave);
+        var blocoSAS = pDir.append('g');
+        blocoSAS.append('rect').attr('x', -62).attr('y', 48).attr('width', 124).attr('height', 30).attr('rx', 6)
+            .attr('fill', 'rgba(53,208,127,0.18)').attr('stroke', COR.ok);
+        blocoSAS.append('text').attr('x', 0).attr('y', 67).attr('text-anchor', 'middle')
+            .attr('fill', COR.ok).attr('font-size', 10.5).attr('font-weight', 800).text('LIVRO DIGITAL SAS');
+
+        var statusBal = g.append('text').attr('x', bx).attr('y', F.vy(0.84)).attr('text-anchor', 'middle')
+            .attr('fill', COR.alerta).attr('font-size', 12).attr('font-weight', 700)
+            .text('Sem checagem: alucinação e viés desequilibram a leitura');
+
+        // Divisor central
+        g.append('line').attr('x1', 540).attr('y1', F.vy(0.14)).attr('x2', 540).attr('y2', F.vy(0.86))
+            .attr('stroke', COR.borda).attr('stroke-dasharray', '4,6');
+
+        // Direita: Padrão geométrico recursivo afro-brasileiro ("Os nove pentes d'África") com condição de parada
+        var fx = 745, fy = F.vy(0.50);
+        g.append('text').attr('x', fx).attr('y', F.vy(0.14)).attr('text-anchor', 'middle')
+            .attr('fill', COR.marca).attr('font-size', 11.5).attr('font-weight', 800).attr('letter-spacing', '0.08em')
+            .text('3T · RECURSÃO E TERMOS DE USO (EF08CO01 / EF08CO09)');
+
+        // Anel limite (condição de parada)
+        g.append('circle').attr('cx', fx).attr('cy', fy).attr('r', 112)
+            .attr('fill', 'none').attr('stroke', COR.ok).attr('stroke-width', 1.4).attr('stroke-dasharray', '5,5');
+
+        var fractalG = g.append('g').attr('transform', 'translate(' + fx + ',' + fy + ')');
+        var camadas = [
+            { r: 96, lados: 6, rot: 0, cor: COR.marca },
+            { r: 72, lados: 6, rot: 30, cor: COR.acento },
+            { r: 50, lados: 6, rot: 0, cor: COR.marca },
+            { r: 30, lados: 6, rot: 30, cor: COR.ok }
+        ];
+        var polis = camadas.map(function (c) {
+            var pts = d3.range(c.lados).map(function (i) {
+                var a = (i * 360 / c.lados + c.rot - 90) * Math.PI / 180;
+                return [Math.cos(a) * c.r, Math.sin(a) * c.r];
+            });
+            var pathD = 'M ' + pts.map(function (pt) { return pt[0].toFixed(1) + ',' + pt[1].toFixed(1); }).join(' L ') + ' Z';
+            var el = fractalG.append('path').attr('d', pathD)
+                .attr('fill', 'none').attr('stroke', c.cor).attr('stroke-width', 2.4);
+            var len = el.node().getTotalLength();
+            el.attr('stroke-dasharray', len + ' ' + len).attr('stroke-dashoffset', len);
+            return { el: el, len: len };
+        });
+
+        var stopTxt = g.append('text').attr('x', fx).attr('y', F.vy(0.84)).attr('text-anchor', 'middle')
+            .attr('fill', COR.suave).attr('font-size', 12).attr('font-weight', 700)
+            .text('Recursão: nível 0 / 4');
+
+        var CICLO = 12500;
+        reger(svgId, function (ms) {
+            var t = (ms % CICLO) / CICLO;
+            // Balança: 0..0.28 inclinada (alucinação), 0.28..0.52 Livro Digital entra e equilibra com oscilação amortecida
+            var eq = easeOut(seg(t, 0.26, 0.54));
+            var reset = easeInOut(seg(t, 0.90, 0.99));
+            var eff = eq * (1 - reset);
+            var wobble = Math.sin(seg(t, 0.26, 0.62) * Math.PI * 3) * (1 - seg(t, 0.26, 0.62)) * 6;
+            var deg = lerp(-13, 0, eff) + wobble;
+
+            trave.attr('transform', 'translate(' + bx + ',' + by + ') rotate(' + deg + ')');
+            pEsq.attr('transform', 'translate(-145, 0) rotate(' + (-deg) + ')');
+            pDir.attr('transform', 'translate(145, 0) rotate(' + (-deg) + ')');
+            blocoSAS.attr('opacity', 0.25 + 0.75 * eff);
+
+            statusBal
+                .text(eff > 0.75 ? 'Auditado: IA contrastada com Livro Digital SAS e Eureka!' : 'Sem checagem: alucinação e viés desequilibram a leitura')
+                .attr('fill', eff > 0.75 ? COR.ok : COR.alerta);
+
+            // Fractal recursivo desenhado camada a camada (0.35..0.82) e para na condição de parada
+            var nivelAtivo = 0;
+            polis.forEach(function (pl, idx) {
+                var a = 0.34 + idx * 0.11;
+                var u = easeInOut(seg(t, a, a + 0.11)) * (1 - reset);
+                if (u > 0.5) nivelAtivo = idx + 1;
+                pl.el.attr('stroke-dashoffset', pl.len * (1 - u));
+            });
+            stopTxt.text(nivelAtivo === 4 ? 'Condição de parada atingida (nível 4) · Arte cinética' : 'Chamada recursiva ativa: nível ' + nivelAtivo + ' de 4')
+                   .attr('fill', nivelAtivo === 4 ? COR.ok : COR.acento);
+        });
+    }
+
+    /* =============================================================
+       SLIDE 8 · QUADRO DE DISJUNTORES (AUDITORIA BNCC VIA MCP)
+       Domínio: elétrica predial | Verbo: religar | Movimento: chaveamento
+       Ciclo: 11s | Repouso: 1.8s
+       ============================================================= */
+    function animDisjuntores(svgId) {
+        var p = palco(svgId); if (!p) return;
+        var svg = p.svg, F = p.F;
+        var g = svg.append('g');
+
+        // Barramento superior
+        var bus = g.append('rect').attr('x', 80).attr('y', F.vy(0.13)).attr('width', 800).attr('height', 12).attr('rx', 6)
+            .attr('fill', 'rgba(255,144,77,0.22)').attr('stroke', COR.marca);
+        var busLabel = g.append('text').attr('x', 480).attr('y', F.vy(0.09)).attr('text-anchor', 'middle')
+            .attr('fill', COR.acento).attr('font-size', 12).attr('font-weight', 800)
+            .text('AUDITORIA EM ANDAMENTO · MCP BNCC (dados-2026.07.1)');
+
+        var itens = [
+            { col: 0, cod: 'EF06CO06 / 07', acao: 'Incluídas (6º)', det: 'Generalização + Pacotes SAS TV' },
+            { col: 0, cod: 'EF06MA13 / 23', acao: 'Corrigidos (6º)', det: 'Porcentagem e Deslocamento' },
+            { col: 1, cod: 'EF07CO06',      acao: 'Reintegrada (7º)', det: '15 min HTTPS no Portal SAS' },
+            { col: 1, cod: 'EF07CO07 / 11', acao: 'Eixos corrigidos', det: 'MD (Segurança) · CD (Produção)' },
+            { col: 2, cod: 'EF07MA14 / 18', acao: 'Corrigidos (7º)', det: 'Sequências vs. Equação 1º grau' },
+            { col: 2, cod: 'EF08CO08 / 10', acao: 'Unificados (8º)', det: 'Cultura Digital (Privacidade)' }
+        ];
+
+        var switches = [];
+        itens.forEach(function (it, i) {
+            var col = it.col;
+            var row = i % 2;
+            var x = 80 + col * 276;
+            var y = F.vy(0.24) + row * (F.alturaUtil * 0.34);
+
+            var card = g.append('g').attr('transform', 'translate(' + x + ',' + y + ')');
+            var box = card.append('rect').attr('width', 248).attr('height', 112).attr('rx', 12)
+                .attr('fill', COR.cardBg).attr('stroke', COR.borda).attr('stroke-width', 1.5);
+
+            // Chave disjuntora à esquerda do card
+            card.append('rect').attr('x', 16).attr('y', 28).attr('width', 24).attr('height', 56).attr('rx', 12)
+                .attr('fill', 'rgba(0,0,0,0.65)').attr('stroke', COR.borda);
+            var knob = card.append('circle').attr('cx', 28).attr('cy', 70).attr('r', 9).attr('fill', COR.alerta);
+
+            card.append('text').attr('x', 54).attr('y', 36).attr('fill', COR.tinta)
+                .attr('font-size', 13.5).attr('font-weight', 800).text(it.cod);
+            var tag = card.append('text').attr('x', 54).attr('y', 58).attr('fill', COR.alerta)
+                .attr('font-size', 11.5).attr('font-weight', 700).text('Aguardando ajuste');
+            card.append('text').attr('x', 54).attr('y', 82).attr('fill', COR.suave)
+                .attr('font-size', 10.5).text(it.det);
+
+            switches.push({ box: box, knob: knob, tag: tag, acao: it.acao });
+        });
+
+        g.append('text').attr('x', 480).attr('y', F.vy(0.95)).attr('text-anchor', 'middle')
+            .attr('fill', COR.suave).attr('font-size', 12)
+            .text('Habilidades EF69CO sinalizadas em espiral (sem dupla contagem) · Cobertura 100% aderente ao Parecer CNE/CEB nº 2/2022');
+
+        var CICLO = 11000;
+        reger(svgId, function (ms) {
+            var t = (ms % CICLO) / CICLO;
+            var reset = seg(t, 0.92, 0.99);
+            var ligados = 0;
+
+            switches.forEach(function (sw, idx) {
+                var start = 0.08 + idx * 0.10;
+                var on = easeOut(seg(t, start, start + 0.08)) * (1 - reset);
+                if (on > 0.7) ligados++;
+                sw.knob.attr('cy', lerp(70, 42, on)).attr('fill', on > 0.7 ? COR.ok : COR.alerta);
+                sw.box.attr('stroke', on > 0.7 ? COR.ok : COR.borda)
+                      .attr('fill', on > 0.7 ? 'rgba(53,208,127,0.08)' : COR.cardBg);
+                sw.tag.text(on > 0.7 ? sw.acao : 'Divergência detectada')
+                      .attr('fill', on > 0.7 ? COR.ok : COR.alerta);
+            });
+
+            var full = ligados === switches.length;
+            bus.attr('fill', full ? 'rgba(53,208,127,0.35)' : 'rgba(255,144,77,0.20)')
+               .attr('stroke', full ? COR.ok : COR.marca);
+            busLabel.text(full ? '100% BNCC COMPUTAÇÃO VALIDADA · PRONTO PARA COORDENAÇÃO' : 'AUDITORIA EM ANDAMENTO · ' + ligados + ' / 6 AJUSTES APLICADOS')
+                    .attr('fill', full ? COR.ok : COR.acento);
+        });
+    }
+
+    /* =============================================================
+       SLIDE 9 · FUNDO CONSTELAÇÃO SUTIL
+       ============================================================= */
+    function animFechamento(svgId) {
+        var p = palco(svgId); if (!p) return;
+        var svg = p.svg, F = p.F;
+        var g = svg.append('g');
+        var nos = [
+            { x: 140, y: F.vy(0.22) }, { x: 340, y: F.vy(0.16) }, { x: 620, y: F.vy(0.18) },
+            { x: 840, y: F.vy(0.26) }, { x: 180, y: F.vy(0.84) }, { x: 480, y: F.vy(0.88) },
+            { x: 800, y: F.vy(0.82) }
+        ];
+        nos.forEach(function (n, i) {
+            var n2 = nos[(i + 1) % nos.length];
+            g.append('line').attr('x1', n.x).attr('y1', n.y).attr('x2', n2.x).attr('y2', n2.y)
+                .attr('stroke', COR.borda).attr('stroke-width', 1);
+            g.append('circle').attr('cx', n.x).attr('cy', n.y).attr('r', 4).attr('fill', COR.marca).attr('opacity', 0.65);
+        });
+        var pulsos = d3.range(5).map(function (i) {
+            return {
+                offset: i * 0.2,
+                el: g.append('circle').attr('r', 3.5).attr('fill', COR.acento)
+            };
+        });
+        reger(svgId, function (ms) {
+            pulsos.forEach(function (pt, idx) {
+                var prog = ((ms * 0.00022) + pt.offset) % 1;
+                var n1 = nos[idx % nos.length];
+                var n2 = nos[(idx + 1) % nos.length];
+                pt.el.attr('cx', lerp(n1.x, n2.x, prog)).attr('cy', lerp(n1.y, n2.y, prog))
+                     .attr('opacity', Math.sin(prog * Math.PI) * 0.75);
+            });
+        });
+    }
+
+    function ligar() {
+        animEclusa('stage-eclusa');
+        animFerrovia('stage-ferrovia');
+        animCofre('stage-cofre');
+        animPostal('stage-postal');
+        animCalibragem('stage-calibragem');
+        animBalanca('stage-balanca');
+        animDisjuntores('stage-disjuntores');
+        animFechamento('stage-fechamento');
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar);
+    else ligar();
+})();
+</script>
+<script>
+(function () {
+    'use strict';
+    var secs = Array.prototype.slice.call(document.querySelectorAll('body > section'));
+    var btnPrev = document.getElementById('nav-btn-prev');
+    var btnNext = document.getElementById('nav-btn-next');
+    var counter = document.getElementById('nav-counter');
+
+    function atual() {
+        var meio = window.innerHeight / 2, achado = 0;
+        secs.forEach(function (s, i) {
+            var r = s.getBoundingClientRect();
+            if (r.top <= meio && r.bottom > meio) achado = i;
+        });
+        return achado;
+    }
+
+    function atualizarBotoes(i) {
+        if (typeof i !== 'number') i = atual();
+        if (btnPrev) btnPrev.classList.toggle('disabled', i <= 0);
+        if (btnNext) btnNext.classList.toggle('disabled', i >= secs.length - 1);
+        if (counter) counter.textContent = (i + 1) + ' / ' + secs.length;
+    }
+
+    function ir(d) {
+        var de = atual(), i = Math.max(0, Math.min(secs.length - 1, de + d));
+        if (i === de) return;
+        secs[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        atualizarBotoes(i);
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (document.body.classList.contains('me-on') || document.body.classList.contains('md-on')) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (['ArrowDown', 'ArrowRight', 'PageDown', ' ', 'Spacebar'].indexOf(e.key) !== -1) { e.preventDefault(); ir(1); }
+        else if (['ArrowUp', 'ArrowLeft', 'PageUp'].indexOf(e.key) !== -1) { e.preventDefault(); ir(-1); }
+    });
+
+    if (btnPrev) btnPrev.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ir(-1); });
+    if (btnNext) btnNext.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ir(1); });
+
+    var touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+    window.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            touchStartTime = Date.now();
+        }
+    }, { passive: true });
+    window.addEventListener('touchend', function (e) {
+        if (document.body.classList.contains('me-on') || document.body.classList.contains('md-on')) return;
+        var t = e.target;
+        if (t && (t.closest('#mira-nav') || t.closest('button') || t.closest('a'))) return;
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        var dy = e.changedTouches[0].clientY - touchStartY;
+        var dur = Date.now() - touchStartTime;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5 && dur < 600) { ir(dx < 0 ? 1 : -1); return; }
+        if (Math.hypot(dx, dy) < 18 && dur < 400) ir(touchStartX < window.innerWidth * 0.2 ? -1 : 1);
+    }, { passive: true });
+
+    var porSlide = {}, ultimo = -1;
+    function trocarDesenho() {
+        atualizarBotoes();
+        if (window.__MIRA_REMOTE_STAGE__) return;
+        var md = window.miraDraw;
+        if (!md || !md.getShapes || !md.setShapes) return;
+        var i = atual();
+        if (i === ultimo) return;
+        if (ultimo >= 0) porSlide[ultimo] = md.getShapes();
+        ultimo = i;
+        md.setShapes(porSlide[i] || []);
+    }
+    window.addEventListener('load', function () { ultimo = atual(); atualizarBotoes(); });
+    window.addEventListener('scroll', trocarDesenho, { passive: true });
+})();
+</script>
+
+<script defer src="mira/mira-edit.js"></script>
+<script defer src="mira/mira-edit-free.js"></script>
+<script defer src="mira/mira-draw.js"></script>
+</body>
+</html>
